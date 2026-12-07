@@ -9,7 +9,9 @@ gtag("config", "G-H9XFCMDPNS");
 
 // 搜索功能
 function searchTable() {
-  const input = document.getElementById("searchInput").value.toLowerCase();
+  const inputEl = document.getElementById("searchInput");
+  if (!inputEl) return;
+  const input = inputEl.value.toLowerCase();
   const tables = ["leaderboard-body-story", "leaderboard-body-medical"];
 
   tables.forEach(tableId => {
@@ -19,6 +21,8 @@ function searchTable() {
       row.style.display = text.includes(input) ? "" : "none";
     });
   });
+
+  updateAllTableScrollStates();
 }
 
 // 列显隐
@@ -51,21 +55,30 @@ function applyInitialColumnVisibility() {
 
 // 过滤模型
 function applyModelFilters() {
+  const openSourceYes = document.getElementById("open-source-yes");
+  const proprietaryYes = document.getElementById("proprietary-yes");
+  const reasoningYes = document.getElementById("reasoning-yes");
+  const vanillaYes = document.getElementById("vanilla-yes");
+
+  if (!openSourceYes || !proprietaryYes || !reasoningYes || !vanillaYes) {
+    return;
+  }
+
   const tableIds = ["leaderboard-body-story", "leaderboard-body-medical"];
   const openSourceFilters = [];
   const reasoningFilters = [];
 
-  if (document.getElementById("open-source-yes").checked) {
+  if (openSourceYes.checked) {
     openSourceFilters.push("open-source");
   }
-  if (document.getElementById("proprietary-yes").checked) {
+  if (proprietaryYes.checked) {
     openSourceFilters.push("proprietary");
   }
 
-  if (document.getElementById("reasoning-yes").checked) {
+  if (reasoningYes.checked) {
     reasoningFilters.push("reasoning");
   }
-  if (document.getElementById("vanilla-yes").checked) {
+  if (vanillaYes.checked) {
     reasoningFilters.push("non-reasoning");
   }
 
@@ -82,6 +95,8 @@ function applyModelFilters() {
       row.style.display = (openMatch && reasoningMatch) ? "" : "none";
     });
   });
+
+  updateAllTableScrollStates();
 }
 
 
@@ -133,8 +148,172 @@ function loadCSVData(csvFile, tableId, tbodyId) {
       currentSortState[tableId] = { column: null, direction: "none" };
 
       attachSortEvents(tableId, tbodyId);
+      const frame = getTableFrameByTableId(tableId);
+      if (frame) {
+        initTableScrollControls(frame);
+        requestAnimationFrame(() => updateTableScrollState(frame));
+      }
     }
   });
+}
+
+function getTableFrameByTableId(tableId) {
+  return document.querySelector(`.table-frame[data-table-id="${tableId}"]`);
+}
+
+function updateTableScrollState(frameEl) {
+  if (!frameEl) return;
+
+  const scrollEl = frameEl.querySelector(".table-scroll");
+  const tableEl = frameEl.querySelector("table");
+  const tbody = tableEl?.tBodies[0];
+  const thead = tableEl?.tHead;
+  if (!scrollEl || !tbody) return;
+
+  const tabContent = frameEl.closest(".tabcontent");
+  const metaEl = tabContent?.querySelector(".table-meta");
+  const statusEl = frameEl.querySelector(".table-scroll-status");
+  const hintBtn = frameEl.querySelector(".table-scroll-hint");
+  const hintIcon = frameEl.querySelector(".table-scroll-hint-icon");
+  const expandBtn = frameEl.querySelector(".table-expand-btn");
+  const expandLabel = frameEl.querySelector(".table-expand-label");
+
+  const visibleRows = Array.from(tbody.querySelectorAll("tr")).filter(
+    tr => tr.style.display !== "none"
+  );
+  const totalRows = visibleRows.length;
+
+  if (metaEl) {
+    metaEl.textContent = totalRows > 0
+      ? `${totalRows} models · Click headers to sort`
+      : "";
+  }
+
+  const isExpanded = frameEl.classList.contains("is-expanded");
+  const hasYScroll = !isExpanded && scrollEl.scrollHeight - scrollEl.clientHeight > 2;
+  const hasXScroll = scrollEl.scrollWidth - scrollEl.clientWidth > 2;
+  const remainingBottom = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+  const hasMoreBelow = hasYScroll && remainingBottom > 2;
+
+  frameEl.classList.toggle("is-overflowing", hasYScroll);
+  frameEl.classList.toggle("has-y-scroll", hasYScroll);
+  frameEl.classList.toggle("has-x-scroll", hasXScroll);
+  frameEl.classList.toggle("has-more-below", hasMoreBelow);
+
+  if (statusEl && hintBtn && hintIcon) {
+    if (totalRows === 0) {
+      statusEl.textContent = "No matching models";
+      hintIcon.className = "fa-solid fa-circle-info table-scroll-hint-icon";
+      hintBtn.disabled = true;
+      hintBtn.removeAttribute("title");
+    } else if (isExpanded || !hasYScroll) {
+      statusEl.textContent = `Showing all ${totalRows} models`;
+      hintIcon.className = "fa-solid fa-circle-check table-scroll-hint-icon";
+      hintBtn.disabled = true;
+      hintBtn.removeAttribute("title");
+    } else {
+      const scrollRect = scrollEl.getBoundingClientRect();
+      const headerHeight = thead ? thead.getBoundingClientRect().height : 0;
+      const visibleTop = scrollRect.top + headerHeight;
+      const visibleBottom = scrollRect.bottom - (hasXScroll ? 10 : 0);
+
+      let firstVisible = 0;
+      let lastVisible = 0;
+
+      for (let i = 0; i < totalRows; i++) {
+        const rect = visibleRows[i].getBoundingClientRect();
+        if (firstVisible === 0 && rect.bottom > visibleTop + 8) {
+          firstVisible = i + 1;
+        }
+        if (rect.bottom <= visibleBottom + 8) {
+          lastVisible = i + 1;
+        }
+      }
+
+      if (firstVisible === 0) firstVisible = 1;
+      if (!hasMoreBelow) {
+        lastVisible = totalRows;
+      } else if (lastVisible < firstVisible) {
+        lastVisible = firstVisible;
+      }
+
+      if (hasMoreBelow) {
+        const moreCount = Math.max(1, totalRows - lastVisible);
+        statusEl.textContent = `Showing ${firstVisible}–${lastVisible} of ${totalRows} models · ${moreCount} more below (scroll down)`;
+        hintIcon.className = "fa-solid fa-angles-down table-scroll-hint-icon";
+        hintBtn.disabled = false;
+        hintBtn.title = "Click to scroll down";
+      } else {
+        statusEl.textContent = `Showing ${firstVisible}–${totalRows} of ${totalRows} models · Reached end`;
+        hintIcon.className = "fa-solid fa-circle-check table-scroll-hint-icon";
+        hintBtn.disabled = true;
+        hintBtn.removeAttribute("title");
+      }
+    }
+  }
+
+  if (expandBtn && expandLabel) {
+    if (isExpanded) {
+      expandLabel.textContent = "Collapse view";
+      expandBtn.setAttribute("aria-expanded", "true");
+    } else {
+      expandLabel.textContent = `Show all ${totalRows} models`;
+      expandBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+}
+
+function updateAllTableScrollStates() {
+  document.querySelectorAll(".table-frame").forEach(frame => {
+    requestAnimationFrame(() => updateTableScrollState(frame));
+  });
+}
+
+function initTableScrollControls(frameEl) {
+  if (!frameEl || frameEl.dataset.scrollBound === "true") return;
+  frameEl.dataset.scrollBound = "true";
+
+  const scrollEl = frameEl.querySelector(".table-scroll");
+  const hintBtn = frameEl.querySelector(".table-scroll-hint");
+  const expandBtn = frameEl.querySelector(".table-expand-btn");
+
+  if (scrollEl) {
+    let rafPending = false;
+    scrollEl.addEventListener("scroll", () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        updateTableScrollState(frameEl);
+      });
+    }, { passive: true });
+  }
+
+  if (hintBtn && scrollEl) {
+    hintBtn.addEventListener("click", () => {
+      if (!frameEl.classList.contains("has-more-below") || frameEl.classList.contains("is-expanded")) {
+        return;
+      }
+      const step = Math.max(220, Math.round(scrollEl.clientHeight * 0.72));
+      scrollEl.scrollBy({ top: step, behavior: "smooth" });
+    });
+  }
+
+  if (expandBtn) {
+    expandBtn.addEventListener("click", () => {
+      const willExpand = !frameEl.classList.contains("is-expanded");
+      frameEl.classList.toggle("is-expanded", willExpand);
+
+      if (!willExpand) {
+        const tabContent = frameEl.closest(".tabcontent");
+        if (tabContent && tabContent.getBoundingClientRect().top < 0) {
+          tabContent.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      requestAnimationFrame(() => updateTableScrollState(frameEl));
+    });
+  }
 }
 
 function attachSortEvents(tableId, tbodyId) {
@@ -190,6 +369,8 @@ function sortTable(columnIndex, headerEl, tableId, tbodyId) {
     if (originalOrderMap[tbodyId]) {
       originalOrderMap[tbodyId].forEach(row => tbody.appendChild(row.cloneNode(true)));
     }
+    const frame = getTableFrameByTableId(tableId);
+    if (frame) requestAnimationFrame(() => updateTableScrollState(frame));
     return;
   }
 
@@ -217,6 +398,9 @@ function sortTable(columnIndex, headerEl, tableId, tbodyId) {
 
   tbody.innerHTML = "";
   rows.forEach(row => tbody.appendChild(row));
+
+  const frame = getTableFrameByTableId(tableId);
+  if (frame) requestAnimationFrame(() => updateTableScrollState(frame));
 }
 
 
@@ -265,6 +449,20 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   loadCSVData("story_data.csv", "leaderboard-table-story", "leaderboard-body-story");
   loadCSVData("medical_data.csv", "leaderboard-table-medical", "leaderboard-body-medical");
+
+  let resizeRaf = false;
+  window.addEventListener("resize", () => {
+    if (resizeRaf) return;
+    resizeRaf = true;
+    requestAnimationFrame(() => {
+      resizeRaf = false;
+      updateAllTableScrollStates();
+    });
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => updateAllTableScrollStates());
+  }
 });
 
 function openLeaderboard(leaderboard, updateHash = true) {
@@ -294,6 +492,7 @@ function openLeaderboard(leaderboard, updateHash = true) {
     window.location.hash = leaderboard.toLowerCase();
   }
 
+  updateAllTableScrollStates();
   // toggleSelectedRow();
 }
 
@@ -382,16 +581,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
 const sidebarLinks = document.querySelectorAll('#sidebar a');
 const sections = document.querySelectorAll('.link-section');
-window.addEventListener('scroll', () => {
-  const scrollPosition = window.scrollY;
+if (sidebarLinks.length > 0 && sections.length > 0) {
+  window.addEventListener('scroll', () => {
+    const scrollPosition = window.scrollY;
 
-  sections.forEach((section, index) => {
-    const sectionTop = section.offsetTop;
-    const sectionHeight = section.offsetHeight;
+    sections.forEach((section, index) => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.offsetHeight;
 
-    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-      sidebarLinks.forEach(link => link.classList.remove('active'));
-      sidebarLinks[index].classList.add('active');
-    }
+      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight && sidebarLinks[index]) {
+        sidebarLinks.forEach(link => link.classList.remove('active'));
+        sidebarLinks[index].classList.add('active');
+      }
+    });
   });
-});
+}

@@ -1035,10 +1035,19 @@ h2.text-title::after {
   margin-top: 2.6rem;
 }
 
+.table-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin: 1.35rem 0 0.8rem;
+}
+
 .table-title {
   display: inline-flex;
   align-items: center;
-  margin: 1.35rem 0 0.8rem;
+  margin: 0;
   padding: 0.45rem 0.75rem;
   border: 1px solid #cfe3df;
   border-radius: 999px;
@@ -1049,27 +1058,249 @@ h2.text-title::after {
   letter-spacing: 0.01em;
 }
 
+.table-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.table-frame {
+  border: 1px solid #cbdedb;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgba(27, 67, 63, 0.06);
+}
+
+.table-scroll-wrap {
+  position: relative;
+}
+
+.table-scroll {
+  width: 100%;
+  max-height: min(640px, 68vh);
+  overflow-y: auto;
+  overflow-x: auto;
+  background: var(--surface);
+  overscroll-behavior: auto;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.table-frame.is-expanded .table-scroll {
+  max-height: none;
+  overflow-y: visible;
+}
+
+/* Render visible scrollbars even on macOS WebKit/Blink instead of hidden overlay bars. */
+.table-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: #edf4f3;
+  border-left: 1px solid #dce9e7;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #84b4ae;
+  border: 2px solid #edf4f3;
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--brand);
+}
+
+.table-scroll::-webkit-scrollbar-corner {
+  background: #edf4f3;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-scroll {
+    scrollbar-color: #84b4ae #edf4f3;
+    scrollbar-width: thin;
+  }
+}
+
+.table-scroll-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 58px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(244, 249, 248, 0.78) 58%,
+    rgba(237, 246, 244, 0.96) 100%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+  z-index: 5;
+}
+
+.table-frame.has-y-scroll .table-scroll-fade {
+  right: 10px;
+}
+
+.table-frame.has-x-scroll .table-scroll-fade {
+  bottom: 10px;
+}
+
+.table-frame.has-more-below:not(.is-expanded) .table-scroll-fade {
+  opacity: 1;
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.68rem 1rem;
+  border-top: 1px solid #d5e5e2;
+  background: linear-gradient(180deg, #f3faf8 0%, #eaf4f2 100%);
+  color: var(--brand-strong);
+  font-size: 0.86rem;
+}
+
+.table-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--brand-strong);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.table-frame.has-more-below:not(.is-expanded) .table-scroll-hint {
+  cursor: pointer;
+}
+
+.table-frame.has-more-below:not(.is-expanded) .table-scroll-hint:hover {
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--brand);
+}
+
+.table-frame:not(.has-more-below) .table-scroll-hint,
+.table-frame.is-expanded .table-scroll-hint {
+  cursor: default;
+  color: var(--muted);
+}
+
+.table-scroll-hint-icon {
+  color: var(--brand);
+  font-size: 0.82rem;
+}
+
+@keyframes table-hint-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+.table-frame.has-more-below:not(.is-expanded) .table-scroll-hint-icon {
+  animation: table-hint-bob 1.9s ease-in-out infinite;
+}
+
+.table-frame:not(.has-more-below) .table-scroll-hint-icon,
+.table-frame.is-expanded .table-scroll-hint-icon {
+  color: #5c8a84;
+}
+
+.table-expand-btn {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid #b6d3ce;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--brand-strong);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(11, 79, 74, 0.06);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease, color 160ms ease;
+}
+
+.table-frame.is-overflowing .table-expand-btn,
+.table-frame.is-expanded .table-expand-btn {
+  display: inline-flex;
+}
+
+.table-expand-btn:hover {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.table-expand-btn i {
+  font-size: 0.72rem;
+  transition: transform 200ms ease;
+}
+
+.table-frame.is-expanded .table-expand-btn i {
+  transform: rotate(180deg);
+}
+
 .scrollable {
   width: 100%;
-  max-height: min(680px, 72vh);
+  max-height: min(640px, 68vh);
   border: 1px solid #cbdedb;
   border-radius: 14px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-  overscroll-behavior: contain;
-  scrollbar-color: #95bcb7 #edf4f3;
-  scrollbar-width: thin;
 }
 
 .table {
+  width: 100%;
   table-layout: auto;
+  border-radius: 0;
+  overflow: visible;
   color: #263e3c;
   font-size: 0.87rem;
 }
 
+.table tr:first-child th:first-child,
+.table tr:first-child th:last-child,
+.table tr:last-child td:first-child,
+.table tr:last-child td:last-child,
+.table th:first-child,
+.table th:last-child,
+.table th:first-child .sticky-header-content,
+.table th:last-child .sticky-header-content {
+  border-radius: 0;
+}
+
+.table th:first-child,
+.table td:first-child {
+  width: auto;
+}
+
 .table th,
 .table td {
-  padding: 0.72rem 0.82rem;
+  padding: 0.68rem 0.58rem;
   border-bottom: 1px solid #e4eceb;
 }
 
@@ -1130,8 +1361,14 @@ h2.text-title::after {
 }
 
 .table tbody td:first-child {
+  min-width: 150px;
+  white-space: normal;
   color: #173d3a;
   font-weight: 800;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .table tbody td:nth-child(2) .number {
@@ -1311,6 +1548,14 @@ h2.text-title::after {
   .table {
     font-size: 0.82rem;
   }
+
+  .table-scroll {
+    max-height: min(520px, 64vh);
+  }
+
+  .table-footer {
+    padding: 0.65rem 0.85rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1349,6 +1594,8 @@ h2.text-title::after {
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

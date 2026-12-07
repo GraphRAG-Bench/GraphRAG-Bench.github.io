@@ -184,142 +184,182 @@
         </div> -->
 
         <div class="tabcontent" style="display: block" id="leaderboard-story">
-          <h3 class="table-title">GraphRAG-Bench (Novel)</h3>
-          <table class="table scrollable" id="leaderboard-table-story" data-header-starter="1">
-            <thead>
-              <!-- 一级指标行 -->
-              <tr>
-                <th data-col="0" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Model<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="1" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Rank<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="2" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Average<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="3" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Date<span class="arrow">↕</span></div>
-                </th>
+          <div class="table-header-bar">
+            <h3 class="table-title">GraphRAG-Bench (Novel)</h3>
+            <span class="table-meta" id="leaderboard-meta-story" aria-live="polite"></span>
+          </div>
+          <div class="table-frame" id="leaderboard-frame-story" data-table-id="leaderboard-table-story">
+            <div class="table-scroll-wrap">
+              <div class="table-scroll" id="leaderboard-scroll-story" tabindex="0" aria-label="GraphRAG-Bench Novel leaderboard table">
+                <table class="table" id="leaderboard-table-story" data-header-starter="1">
+                  <thead>
+                    <!-- 一级指标行 -->
+                    <tr>
+                      <th data-col="0" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Model<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="1" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Rank<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="2" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Average<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="3" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Date<span class="arrow">↕</span></div>
+                      </th>
 
-                <th colspan="2">Fact Retrieval</th>
-                <th colspan="2">Complex Reasoning</th>
-                <th colspan="2">Contextual Summarize</th>
-                <th colspan="3">Creative Generation</th>
+                      <th colspan="2">Fact Retrieval</th>
+                      <th colspan="2">Complex Reasoning</th>
+                      <th colspan="2">Contextual Summarize</th>
+                      <th colspan="3">Creative Generation</th>
 
-                <th rowspan="2">
-                  <div class="sticky-header-content">Link</div>
-                </th>
-              </tr>
+                      <th rowspan="2">
+                        <div class="sticky-header-content">Link</div>
+                      </th>
+                    </tr>
 
-              <!-- 二级指标行 -->
-              <tr>
-                <th data-col="4" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="5" data-sort="none">
-                  <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
-                </th>
+                    <!-- 二级指标行 -->
+                    <tr>
+                      <th data-col="4" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="5" data-sort="none">
+                        <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="6" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="7" data-sort="none">
-                  <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
-                </th>
+                      <th data-col="6" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="7" data-sort="none">
+                        <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="8" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="9" data-sort="none">
-                  <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
-                </th>
+                      <th data-col="8" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="9" data-sort="none">
+                        <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="10" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="11" data-sort="none">
-                  <div class="sticky-header-content">FS<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="12" data-sort="none">
-                  <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
-                </th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body-story">
-              <!-- 数据行将动态加载 -->
-            </tbody>
-          </table>
+                      <th data-col="10" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="11" data-sort="none">
+                        <div class="sticky-header-content">FS<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="12" data-sort="none">
+                        <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="leaderboard-body-story">
+                    <!-- 数据行将动态加载 -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-scroll-fade" aria-hidden="true"></div>
+            </div>
+            <div class="table-footer" id="leaderboard-footer-story">
+              <button type="button" class="table-scroll-hint" aria-label="Scroll down to view more models">
+                <i class="fa-solid fa-angles-down table-scroll-hint-icon" aria-hidden="true"></i>
+                <span class="table-scroll-status">Loading leaderboard…</span>
+              </button>
+              <button type="button" class="table-expand-btn" aria-expanded="false">
+                <span class="table-expand-label">Show all</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
 
         <div class="tabcontent" style="display: block" id="leaderboard-medical">
-          <h3 class="table-title">GraphRAG-Bench (Medical)</h3>
-          <table class="table scrollable" id="leaderboard-table-medical" data-header-starter="1">
-            <thead>
-              <!-- 一级指标行 -->
-              <tr>
-                <th data-col="0" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Model<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="1" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Rank<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="2" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Average<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="3" rowspan="2" data-sort="none">
-                  <div class="sticky-header-content">Date<span class="arrow">↕</span></div>
-                </th>
+          <div class="table-header-bar">
+            <h3 class="table-title">GraphRAG-Bench (Medical)</h3>
+            <span class="table-meta" id="leaderboard-meta-medical" aria-live="polite"></span>
+          </div>
+          <div class="table-frame" id="leaderboard-frame-medical" data-table-id="leaderboard-table-medical">
+            <div class="table-scroll-wrap">
+              <div class="table-scroll" id="leaderboard-scroll-medical" tabindex="0" aria-label="GraphRAG-Bench Medical leaderboard table">
+                <table class="table" id="leaderboard-table-medical" data-header-starter="1">
+                  <thead>
+                    <!-- 一级指标行 -->
+                    <tr>
+                      <th data-col="0" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Model<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="1" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Rank<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="2" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Average<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="3" rowspan="2" data-sort="none">
+                        <div class="sticky-header-content">Date<span class="arrow">↕</span></div>
+                      </th>
 
-                <th colspan="2">Fact Retrieval</th>
-                <th colspan="2">Complex Reasoning</th>
-                <th colspan="2">Contextual Summarize</th>
-                <th colspan="3">Creative Generation</th>
+                      <th colspan="2">Fact Retrieval</th>
+                      <th colspan="2">Complex Reasoning</th>
+                      <th colspan="2">Contextual Summarize</th>
+                      <th colspan="3">Creative Generation</th>
 
-                <th rowspan="2">
-                  <div class="sticky-header-content">Link</div>
-                </th>
-              </tr>
+                      <th rowspan="2">
+                        <div class="sticky-header-content">Link</div>
+                      </th>
+                    </tr>
 
-              <!-- 二级指标行 -->
-              <tr>
-                <th data-col="4" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="5" data-sort="none">
-                  <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
-                </th>
+                    <!-- 二级指标行 -->
+                    <tr>
+                      <th data-col="4" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="5" data-sort="none">
+                        <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="6" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="7" data-sort="none">
-                  <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
-                </th>
+                      <th data-col="6" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="7" data-sort="none">
+                        <div class="sticky-header-content">ROUGE-L<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="8" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="9" data-sort="none">
-                  <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
-                </th>
+                      <th data-col="8" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="9" data-sort="none">
+                        <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
+                      </th>
 
-                <th data-col="10" data-sort="none">
-                  <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="11" data-sort="none">
-                  <div class="sticky-header-content">FS<span class="arrow">↕</span></div>
-                </th>
-                <th data-col="12" data-sort="none">
-                  <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
-                </th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body-medical">
-              <!-- 数据行将动态加载 -->
-            </tbody>
-          </table>
+                      <th data-col="10" data-sort="none">
+                        <div class="sticky-header-content">ACC<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="11" data-sort="none">
+                        <div class="sticky-header-content">FS<span class="arrow">↕</span></div>
+                      </th>
+                      <th data-col="12" data-sort="none">
+                        <div class="sticky-header-content">Cov<span class="arrow">↕</span></div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="leaderboard-body-medical">
+                    <!-- 数据行将动态加载 -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-scroll-fade" aria-hidden="true"></div>
+            </div>
+            <div class="table-footer" id="leaderboard-footer-medical">
+              <button type="button" class="table-scroll-hint" aria-label="Scroll down to view more models">
+                <i class="fa-solid fa-angles-down table-scroll-hint-icon" aria-hidden="true"></i>
+                <span class="table-scroll-status">Loading leaderboard…</span>
+              </button>
+              <button type="button" class="table-expand-btn" aria-expanded="false">
+                <span class="table-expand-label">Show all</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
